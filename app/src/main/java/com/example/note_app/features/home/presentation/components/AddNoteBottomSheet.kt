@@ -64,6 +64,13 @@ fun AddNoteBottomSheet(
 
     val isAddingNote = addNoteState.isAddingNote
 
+    LaunchedEffect(addNoteState.isNoteAdded) {
+        if (addNoteState.isNoteAdded) {
+            viewModel.consumeNoteAdded()
+            onDismiss()
+        }
+    }
+
     fun validateForm(): Boolean {
         titleError = if (noteTitle.isBlank()) {
             "Title is required"

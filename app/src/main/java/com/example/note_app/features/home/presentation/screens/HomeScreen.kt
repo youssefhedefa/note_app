@@ -32,7 +32,7 @@ fun HomeScreen(modifier: Modifier = Modifier,navController: NavController, viewM
                 Text(text = "Home")
             },
                 actions = {
-                    CalenderButton()
+                    CalenderButton(viewModel)
                 }
                 )
         },
@@ -70,7 +70,10 @@ fun HomeScreenBody( viewModel: NoteViewModel){
         uiState.isLoading -> CircularProgressIndicator()
         uiState.error != null -> Text(uiState.error!!)
         uiState.notes.isEmpty() -> Text("No Notes")
-        else -> DisplayNotesList(notes = uiState.notes)
+        else -> DisplayNotesList(
+            notes = uiState.notes,
+            onDelete = { viewModel.deleteNote(it) }
+        )
     }
 }
 

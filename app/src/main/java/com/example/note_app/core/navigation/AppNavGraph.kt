@@ -17,7 +17,7 @@ import kotlin.jvm.java
 
 @Composable
 fun AppNavGraph(navController: NavHostController) {
-    NavHost(navController, startDestination = Routes.HOME) {
+    NavHost(navController, startDestination = Routes.SPLASH) {
         composable(Routes.SPLASH) { SplashScreen(Modifier.fillMaxSize(), navController) }
         composable(Routes.HOME) {
             val dataBase = NotesDB.getInstance(navController.context)

@@ -41,6 +41,7 @@ fun DatePickerComponent(noteViewMode : NoteViewModel){
         currentDay,
         currentDay.plusDays(1),
         currentDay.plusDays(2),
+        currentDay.plusDays(3),
         currentDay.plusDays(4),
         currentDay.plusDays(5),
         currentDay.plusDays(6),

@@ -24,20 +24,35 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.note_app.R
-import kotlin.time.ExperimentalTime
+import com.example.note_app.features.home.presentation.viewModel.NoteViewModel
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
-@OptIn(ExperimentalTime::class)
 @Composable
-fun CalenderButton() {
+fun CalenderButton(viewModel: NoteViewModel) {
     var showDialog by remember { mutableStateOf(false) }
-    var selectedDate by remember { mutableStateOf("") }
 
-    if (selectedDate.isNotEmpty()) {
+    val selectedDay by viewModel.selectedDay.collectAsStateWithLifecycle()
+    var selectedFromDialog by remember {
+        mutableStateOf(false)
+    }
+
+    val toDay = LocalDate.now()
+
+    if (selectedFromDialog) {
         DisplayDate(
-            selectedDate = selectedDate, onDismissRequest = {
-                selectedDate = ""
-            })
+            selectedDate = selectedDay.format(
+                DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH)
+            ),
+            onDismissRequest = {
+                viewModel.emitNewDate(toDay)
+                selectedFromDialog = false
+            }
+        )
     }
 
     Icon(
@@ -55,16 +70,22 @@ fun CalenderButton() {
 
 
     if (showDialog) {
-        val datePickerState = rememberDatePickerState()
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = selectedDay
+                .atStartOfDay(ZoneOffset.UTC)
+                .toInstant()
+                .toEpochMilli()
+        )
 
         CalenderDialog(
             onDismissRequest = { showDialog = false },
             datePickerState = datePickerState,
-            onDateSelect = {
-                selectedDate = it
+            onDateSelect = { dateString ->
+                viewModel.emitNewDate(LocalDate.parse(dateString))
                 showDialog = false
+                selectedFromDialog = true
             },
-            )
+        )
     }
 
 }
@@ -99,4 +120,3 @@ fun DisplayDate(selectedDate: String, onDismissRequest: () -> Unit) {
         }
     }
 }
-

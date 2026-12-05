@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 import com.example.note_app.features.home.data.dataSource.localDataSource.entity.Note
 
 @Composable
-fun DisplayNotesList(notes: List<Note>){
+fun DisplayNotesList(notes: List<Note>, onDelete: (Note) -> Unit){
     
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Fixed(2),
@@ -18,7 +18,7 @@ fun DisplayNotesList(notes: List<Note>){
         contentPadding = PaddingValues(16.dp)
         ) {
         items(notes.size) {
-            NoteListItem(note = notes[it])
+            NoteListItem(note = notes[it], onDelete = onDelete)
         }
     }
 }

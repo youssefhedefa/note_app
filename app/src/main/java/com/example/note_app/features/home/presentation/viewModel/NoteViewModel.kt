@@ -20,9 +20,12 @@ import java.time.LocalDate
 data class NotesUiState(
     val isLoading: Boolean = false,
     val isAddingNote: Boolean = false,
+    val isNoteAdded: Boolean = false,
+    val isDeletingNote: Boolean = false,
     val notes: List<Note> = emptyList(),
     val error: String? = null,
-    val addNoteError: String? = null
+    val addNoteError: String? = null,
+    val deleteError: String? = null
 )
 
 class NoteViewModel(private val repo: NotesRepo) : ViewModel() {
@@ -62,9 +65,38 @@ class NoteViewModel(private val repo: NotesRepo) : ViewModel() {
         }
     }
 
+    fun consumeNoteAdded() {
+        _uiState.value = _uiState.value.copy(isNoteAdded = false)
+    }
+
+    fun deleteNote(note: Note) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isDeletingNote = true, deleteError = null)
+            try {
+                withContext(Dispatchers.IO) { repo.deleteNoteById(note.id) }
+                _uiState.value = _uiState.value.copy(
+                    isDeletingNote = false,
+                    notes = _uiState.value.notes.filterNot { it.id == note.id }
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("NoteViewModel", "Error deleting note", e)
+                _uiState.value = _uiState.value.copy(
+                    isDeletingNote = false,
+                    deleteError = e.message
+                )
+            }
+        }
+    }
+
     fun addNote(title: String, content: String, color: Int, date: LocalDate) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isAddingNote = true, addNoteError = null)
+            _uiState.value = _uiState.value.copy(
+                isAddingNote = true,
+                addNoteError = null,
+                isNoteAdded = false
+            )
             try {
                 val note = Note(
                     title = title,
@@ -73,7 +105,7 @@ class NoteViewModel(private val repo: NotesRepo) : ViewModel() {
                     dateEpochDay = dateHelper.dateToEpochDay(date)
                 )
                 withContext(Dispatchers.IO) { repo.insertNote(note) }
-                _uiState.value = _uiState.value.copy(isAddingNote = false)
+                _uiState.value = _uiState.value.copy(isAddingNote = false, isNoteAdded = true)
                 loadNotes(_selectedDay.value)
             } catch (e: CancellationException) {
                 throw e
