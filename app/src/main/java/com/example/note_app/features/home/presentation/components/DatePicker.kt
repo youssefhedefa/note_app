@@ -18,14 +18,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.note_app.features.home.presentation.viewModel.NoteViewModel
 import com.example.note_app.ui.theme.black
 import com.example.note_app.ui.theme.grey
 import com.example.note_app.ui.theme.white
@@ -34,7 +33,7 @@ import java.time.LocalDate
 
 @Composable
 
-fun DatePickerComponent(){
+fun DatePickerComponent(noteViewMode : NoteViewModel){
     val currentDay = LocalDate.now()
     val daysList = listOf(
         currentDay.minusDays(2),
@@ -47,9 +46,7 @@ fun DatePickerComponent(){
         currentDay.plusDays(6),
     )
 
-    var selectedDay by remember {
-        mutableStateOf(currentDay)
-    }
+    val selectedDay by noteViewMode.selectedDay.collectAsStateWithLifecycle()
 
     LazyRow(
         modifier = Modifier.padding(top = 12.dp),
@@ -64,7 +61,7 @@ fun DatePickerComponent(){
                 isSelected = selectedDay == daysList[it],
                 date = daysList[it],
                 onClick = {
-                    selectedDay = daysList[it]
+                    noteViewMode.emitNewDate(daysList[it])
                 }
             )
         }
